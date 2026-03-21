@@ -2,6 +2,7 @@ package com.example;
 
 public class ConsoleManager {
     private final String[] lines;
+    private final Object lock = new Object();
 
     public ConsoleManager(int threadCount) {
         this.lines = new String[threadCount];
@@ -18,14 +19,16 @@ public class ConsoleManager {
         System.out.flush();
     }
 
-    public synchronized void updateLine(int threadIndex, long threadId, String progressBar, long elapsedTime) {
+    public void updateLine(int threadIndex, long threadId, String progressBar, long elapsedTime) {
         String timeInfo = elapsedTime > 0 ? String.format("(%d ms)", elapsedTime) : "";
         String newLine = String.format("Thread %2d (ID: %d) %s %s",
                 threadIndex + 1, threadId, progressBar, timeInfo);
 
-        if (!newLine.equals(lines[threadIndex])) {
-            lines[threadIndex] = newLine;
-            updateSpecificLine(threadIndex);
+        synchronized (lock) {
+            if (!newLine.equals(lines[threadIndex])) {
+                lines[threadIndex] = newLine;
+                updateSpecificLine(threadIndex);
+            }
         }
     }
 
